@@ -1,5 +1,9 @@
 import streamlit as st
-
+from utilities.resume_chat import (
+    chunk_text,
+    create_vector_store,
+    chat_with_resume
+)
 from utilities.analyzer import analyze_resume
 from utilities.pdf_reader import extract_text
 from utilities.jd_matcher import match_resume
@@ -34,6 +38,7 @@ option = st.sidebar.radio(
         "Skill Gap Analysis",
         "Interview Questions",
         "Resume Rewriter",
+        "Resume Chat",
         "Resume Comparison"
     ]
 )
@@ -99,7 +104,7 @@ elif option == "JD Matching":
                     job_description
                 )
 
-            st.write(result)
+            st.markdown(result)
 
     else:
         st.warning(" Please upload a resume first.")
@@ -218,3 +223,35 @@ Resume Content:
                 )
 
             st.write(result)
+elif option == "Resume Chat":
+
+    st.header("💬 Chat With Resume")
+
+    if resume_text:
+
+        question = st.text_input(
+            "Ask anything about your resume"
+        )
+
+        if question:
+
+            chunks = chunk_text(
+                resume_text
+            )
+
+            index = create_vector_store(
+                chunks
+            )
+
+            answer = chat_with_resume(
+                question,
+                chunks,
+                index
+            )
+
+            st.write(answer)
+
+    else:
+        st.warning(
+            "Please upload a resume first."
+        )

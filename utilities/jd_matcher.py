@@ -1,6 +1,10 @@
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
 
+from utilities.hybrid_matcher import (
+    calculate_hybrid_score
+)
+
 load_dotenv()
 
 model = init_chat_model(
@@ -8,28 +12,63 @@ model = init_chat_model(
     model_provider="mistralai"
 )
 
-def match_resume(resume_text, jd_text):
+def match_resume(
+    resume_text,
+    jd_text
+):
+
+    scores = calculate_hybrid_score(
+        resume_text,
+        jd_text
+    )
 
     prompt = f"""
-    Compare this resume with the job description.
+You are a Senior  Hiring Manager.
 
-    Give:
+Analyze the candidate specifically for the given role.
 
-    1. Match Score %
+Provide:
 
-    2. Matching Skills
+# Overall Assessment
 
-    3. Missing Skills
+Briefly explain how suitable the candidate is like weak cmpatibilty or whatever u feel like .
 
-    4. Suggestions
+# Strongest Matching Skills
 
-    Resume:
-    {resume_text}
+Mention only the most relevant skills.
 
-    Job Description:
-    {jd_text}
-    """
+# Biggest Gaps
+
+Identify the 3 most important missing skills.
+
+# Highest ROI Improvements
+
+If the candidate has only 30 days to improve,
+what should they learn first and why?
+
+# Interview Risks
+
+What topics could cause the candidate to struggle
+during interviews?
+
+# Resume Strengths
+
+What parts of the resume stand out positively?
+
+Important:
+
+- Be specific.
+- Avoid generic advice.
+- Avoid listing every possible missing skill.
+- Prioritize only the most impactful recommendations.
+- Act like an experienced hiring manager.
+
+Resume:
+{resume_text}
+
+Job Description:
+{jd_text}
+"""
 
     response = model.invoke(prompt)
-
-    return response.content
+    return(response.content)

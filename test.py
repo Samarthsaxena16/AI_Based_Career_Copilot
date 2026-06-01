@@ -1,10 +1,36 @@
-from dotenv import load_dotenv
-from langchain.chat_models import init_chat_model
+from utilities.resume_chat import (
+    chunk_text,
+    create_vector_store,
+    chat_with_resume
+)
 
-load_dotenv()
+resume = """
+Education:
+B.Tech CSE
 
-model = init_chat_model("mistral-small-latest")
+Skills:
+Python SQL Docker
 
-response = model.invoke("Say hello in one sentence")
+Projects:
+AI Career Copilot
+PDF Chatbot
 
-print(response.content)
+Experience:
+Software Engineering Intern
+"""
+
+chunks = chunk_text(
+    resume,chunk_size=700
+)
+
+index = create_vector_store(
+    chunks
+)
+
+answer = chat_with_resume(
+    "What projects have I built?",
+    chunks,
+    index
+)
+
+print(answer)
